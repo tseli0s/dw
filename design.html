@@ -30,8 +30,67 @@
                 This page is not a technical paper nor a proof of anything. Consider it more in the style of a blog or
                 an informal
                 relic of how DragonWare came to be. As always, you're very welcome to ask any questions you might have.
-
-                <h2>Bootloader</h2>
+                <hr>
+                <p>
+                        First, a visual representation of DragonWare's design as an operating system,
+                        to give you an idea how the whole system is actually architected.
+                </p>
+                <figure>
+                        <img src="./pictures/multiserver.svg" width="200px" alt="">
+                        <figcaption>
+                                <i>
+                                        Visual representation of DragonWare's architecture. The orange parts
+                                        are privileged code and are limited to the bootloader and the microkernel.
+                                        The green parts all run in unprivileged CPU mode. The arrows indicate
+                                        interaction of various drivers and services through IPC.
+                                </i>
+                        </figcaption>
+                </figure>
+                <p>
+                        What you might notice first is that all around the kernel there
+                        are drivers and servers. This is how the multiserver architecture
+                        is implemented in DragonWare: The kernel provides very basic
+                        primitives needed to implement an application, and then all
+                        the services needed for the operating system are coded using them.
+                </p>
+                <p>
+                        There are two advantages to this. First, fault isolation. Do
+                        an exercise in your head: Try to act as if the keyboard driver
+                        suddenly crashed. In DragonWare, the console server would be
+                        unable to receive any keyboard events, but the rest of the system
+                        would run the same. Second, modularity. Imagine the driver that
+                        ships with DragonWare is broken, slow, or you don't like the look of its head. It can be
+                        replaced completely, without breaking the rest of userland.
+                        Monolithic, traditional operating systems (Like Linux) don't
+                        have that same flexibility. If a driver crashes in Linux, the
+                        kernel panics. If you want to swap the driver at any point, you
+                        probably need to recompile it against the current Linux version
+                        you're running (See <code>dkms</code> for example).
+                </p>
+                <p>
+                        The main disadvantage with this design is the so called "microkernel tax".
+                        Since every driver and service runs as a separate process, communication
+                        between them has to be done using message passing and context switching,
+                        which, when combined with the cycles needed to trap inside the
+                        kernel, causes a performance hit that monolithic kernels avoid entirely
+                        (because they have all the services inside the kernel).
+                </p>
+                <p>
+                        In the end, this is a long standing debate and all designs have their own
+                        uses in many fields. I chose the microkernel design for DragonWare because
+                        quite frankly I was more curious about it. I go more in depth about microkernels
+                        in the <b>Microkernel</b> section below. I also highly recommend reading
+                        <i>Modern Operating Systems</i> by A. Tanenbaum which expands heavily on
+                        their implementation and real world use.
+                </p>
+                <hr>
+                <h1>DragonWare components:</h1>
+                <p>
+                        Below follows a description of all the components that come together
+                        to implement DragonWare as a complete operating system. It is ordered
+                        in a way that follows the boot process linearly.
+                </p>
+                <h2>Bootloader (DragonWare Boot Manager)</h2>
                 <p>
                         An operating system needs to be loaded into memory by the computer's firmware. Because of
                         restrictions in
